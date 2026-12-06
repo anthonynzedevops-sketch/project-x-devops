@@ -1,0 +1,2 @@
+project-x-app:043e6442e5690512430c0efd2dcd78e029d29417 Up 2 minutes
+Rollback test completed successfully.
