@@ -37,12 +37,18 @@ jobs:
           docker save project-x-app:${GITHUB_SHA} -o project-x-image.tar
 
       - name: Configure SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
+          set -eux
           mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/project_x_key
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/project_x_key
           chmod 600 ~/.ssh/project_x_key
-          ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
-
+          test -s ~/.ssh/project_x_key
+          ssh-keygen -y -f ~/.ssh/project_x_key >/dev/null
+          ssh-keyscan -T 10 -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
       - name: Transfer image and deployment script
         run: |
           scp -i ~/.ssh/project_x_key \
