@@ -1,0 +1,74 @@
+---
+- name: Deploy Project X application
+  hosts: project_x
+  become: true
+
+  tasks:
+    - name: Create application directory
+      file:
+        path: /opt/project-x
+        state: directory
+        mode: '0755'
+
+    - name: Copy application files
+      copy:
+        src: ../app/
+        dest: /opt/project-x/app/
+      register: app_files
+
+    - name: Copy requirements file
+      copy:
+        src: ../requirements.txt
+        dest: /opt/project-x/requirements.txt
+      register: requirements_file
+
+    - name: Copy Dockerfile
+      copy:
+        src: ../Dockerfile
+        dest: /opt/project-x/Dockerfile
+      register: dockerfile
+
+    - name: Check whether application image exists
+      command: docker image inspect project-x-app:latest
+      register: image_check
+      failed_when: false
+      changed_when: false
+
+    - name: Build Project X Docker image
+      command: docker build -t project-x-app:latest /opt/project-x
+      when: >
+        app_files.changed or
+        requirements_file.changed or
+        dockerfile.changed or
+        image_check.rc != 0
+
+    - name: Check whether application container exists
+      command: docker inspect project-x-container
+      register: container_check
+      failed_when: false
+      changed_when: false
+
+    - name: Remove previous Project X container
+      command: docker rm -f project-x-container
+      when:
+        - container_check.rc == 0
+        - app_files.changed or requirements_file.changed or dockerfile.changed or image_check.rc != 0
+
+    - name: Start Project X container
+      command: >
+        docker run -d
+        --restart unless-stopped
+        --name project-x-container
+        -p 80:5000
+        project-x-app:latest
+      when: >
+        app_files.changed or
+        requirements_file.changed or
+        dockerfile.changed or
+        image_check.rc != 0 or
+        container_check.rc != 0
+
+    - name: Check application health
+      uri:
+        url: http://127.0.0.1/health
+        status_code: 200

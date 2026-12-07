@@ -1,0 +1,11 @@
+groups:
+  - name: project-x-alerts
+    rules:
+      - alert: ApplicationDown
+        expr: up{job="project-x-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Project X application is down"
+          description: "Prometheus cannot reach the Project X application."

@@ -1,0 +1,51 @@
+---
+- name: Deploy Project X monitoring stack
+  hosts: project_x
+  become: true
+
+  tasks:
+    - name: Create monitoring directories
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - /opt/project-x
+        - /opt/project-x/monitoring
+        - /opt/project-x/monitoring/prometheus
+        - /opt/project-x/monitoring/alertmanager
+
+    - name: Copy Docker Compose file
+      copy:
+        src: "{{ playbook_dir }}/../docker-compose.yml"
+        dest: /opt/project-x/docker-compose.yml
+        mode: '0644'
+
+    - name: Copy Prometheus configuration
+      copy:
+        src: "{{ playbook_dir }}/../monitoring/prometheus/"
+        dest: /opt/project-x/monitoring/prometheus/
+        mode: '0644'
+
+    - name: Copy Alertmanager configuration
+      copy:
+        src: "{{ playbook_dir }}/../monitoring/alertmanager/alertmanager.yml"
+        dest: /opt/project-x/monitoring/alertmanager/alertmanager.yml
+        owner: '65534'
+        group: '65534'
+        mode: '0400'
+
+    - name: Copy private Grafana environment file
+      copy:
+        src: "{{ playbook_dir }}/../.env"
+        dest: /opt/project-x/.env
+        owner: root
+        group: root
+        mode: '0600'
+      no_log: true
+
+    - name: Deploy monitoring services
+      community.docker.docker_compose_v2:
+        project_src: /opt/project-x
+        state: present
+        pull: missing

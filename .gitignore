@@ -1,9 +1,24 @@
+# Python
 venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
+
+# Secrets
 .env
+.env.*
 *.pem
+*.key
+*.secret
+
+# Terraform
 .terraform/
-terraform.tfstate
-terraform.tfstate.backup
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+crash.*.log
+
+# Generated private configuration
+monitoring/alertmanager/alertmanager.yml

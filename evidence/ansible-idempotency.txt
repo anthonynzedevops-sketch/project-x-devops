@@ -1,0 +1,22 @@
+PROJECT X - ANSIBLE IDEMPOTENCY TEST
+
+Target: EC2 16.170.167.4
+Playbook: ansible/deploy-app.yml
+
+First run:
+changed=0
+failed=0
+unreachable=0
+skipped=3
+
+Second run:
+changed=0
+failed=0
+unreachable=0
+skipped=3
+
+Application health check:
+HTTP response: {"status":"healthy"}
+
+Result: PASSED
+Repeated Ansible execution made no unnecessary changes and the application remained healthy.
