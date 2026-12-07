@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090909">
+    <title>Project X | Command Center</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</head>
+<body>
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
+
+<div class="shell">
+    <aside class="sidebar">
+        <a class="brand" href="/">
+            <span class="brand-mark">X</span>
+            <span><strong>PROJECT <em>X</em></strong><small>COMMAND CENTER</small></span>
+        </a>
+
+        <div class="side-label">WORKSPACE</div>
+        <nav>
+            <a class="nav-link active" href="#overview"><span>◈</span> Overview</a>
+            <a class="nav-link" href="#services"><span>▦</span> Services</a>
+            <a class="nav-link" href="#pipeline"><span>⌁</span> Deployment</a>
+            <a class="nav-link" href="#monitoring"><span>◎</span> Monitoring</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="live-indicator"><i></i> SYSTEM ONLINE</div>
+            <small>END-TO-END DEVOPS PLATFORM</small>
+            <small class="muted">VERSION <span id="side-version">...</span></small>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">INFRASTRUCTURE / OVERVIEW</div>
+                <div class="page-title">Command Center</div>
+            </div>
+            <div class="top-actions">
+                <div class="clock"><span class="clock-dot"></span><span id="clock">--:--:--</span></div>
+                <button id="refresh" class="refresh-button" title="Refresh dashboard">↻ <span>Refresh</span></button>
+            </div>
+        </header>
+
+        <section class="hero" id="overview">
+            <div class="hero-copy">
+                <div class="eyebrow gold">PROJECT X / OPERATIONS</div>
+                <h1>Infrastructure<br>under <span>control.</span></h1>
+                <p>An automated deployment, monitoring and recovery platform. One application. One cloud server. A complete DevOps workflow.</p>
+                <div class="hero-actions">
+                    <a class="primary-button" href="#monitoring">Explore monitoring <span>↗</span></a>
+                    <a class="text-link" href="https://github.com/anthonynzedevops-sketch/project-x-devops" target="_blank" rel="noopener">View source code ↗</a>
+                </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="orbit orbit-outer"></div>
+                <div class="orbit orbit-inner"></div>
+                <div class="orbit-core"><span>X</span><small>PROJECT</small></div>
+                <div class="orbit-node node-one"></div>
+                <div class="orbit-node node-two"></div>
+                <div class="orbit-node node-three"></div>
+                <div class="orbit-caption">AUTOMATION<br>IN MOTION</div>
+            </div>
+            <div class="hero-index">PX-001 <span>•</span> CLOUD OPERATIONS</div>
+        </section>
+
+        <section class="section-heading">
+            <div><div class="eyebrow">REAL-TIME OVERVIEW</div><h2>System snapshot</h2></div>
+            <span class="updated-label"><i></i> AUTO-REFRESH · 10 SEC</span>
+        </section>
+
+        <section class="metrics-grid">
+            <article class="metric-card">
+                <div class="metric-top"><span>APPLICATION STATUS</span><span class="metric-icon">◉</span></div>
+                <div class="metric-value" id="app-status">CHECKING</div>
+                <div class="metric-foot"><span class="status-dot" id="app-dot"></span><span id="app-detail">Contacting application...</span></div>
+            </article>
+            <article class="metric-card">
+                <div class="metric-top"><span>APPLICATION UPTIME</span><span class="metric-icon">◷</span></div>
+                <div class="metric-value" id="uptime">--</div>
+                <div class="metric-foot">Time since this app process started</div>
+            </article>
+            <article class="metric-card">
+                <div class="metric-top"><span>RELEASE VERSION</span><span class="metric-icon">⌘</span></div>
+                <div class="metric-value version-value" id="version">--</div>
+                <div class="metric-foot">Application build identifier</div>
+            </article>
+            <article class="metric-card">
+                <div class="metric-top"><span>ENVIRONMENT</span><span class="metric-icon">◇</span></div>
+                <div class="metric-value" id="environment">--</div>
+                <div class="metric-foot">Runtime configuration</div>
+            </article>
+        </section>
+
+        <section class="content-grid" id="services">
+            <article class="panel service-panel">
+                <div class="panel-heading"><div><div class="eyebrow">PLATFORM COMPONENTS</div><h2>Service architecture</h2></div><span class="panel-tag">PROJECT X</span></div>
+                <div class="service-row"><div class="service-symbol">▣</div><div class="service-info"><strong>Flask Application</strong><small>Web interface and API</small></div><span class="service-state" id="flask-state">CHECKING</span></div>
+                <div class="service-row"><div class="service-symbol">◈</div><div class="service-info"><strong>Docker</strong><small>Application container runtime</small></div><span class="service-state configured">CONFIGURED</span></div>
+                <div class="service-row"><div class="service-symbol">⌘</div><div class="service-info"><strong>Terraform</strong><small>AWS infrastructure provisioning</small></div><span class="service-state configured">CONFIGURED</span></div>
+                <div class="service-row"><div class="service-symbol">⚙</div><div class="service-info"><strong>Ansible</strong><small>Server configuration and deployment</small></div><span class="service-state configured">CONFIGURED</span></div>
+                <div class="service-row"><div class="service-symbol">⇧</div><div class="service-info"><strong>GitHub Actions</strong><small>Continuous integration and delivery</small></div><span class="service-state configured">CONFIGURED</span></div>
+            </article>
+
+            <article class="panel pipeline-panel" id="pipeline">
+                <div class="panel-heading"><div><div class="eyebrow">DELIVERY WORKFLOW</div><h2>Deployment pipeline</h2></div><span class="panel-tag">CI / CD</span></div>
+                <div class="pipeline">
+                    <div class="pipeline-step"><span class="step-number">01</span><span class="step-icon">⌘</span><div><strong>Code push</strong><small>GitHub repository</small></div><span class="step-check">✓</span></div>
+                    <div class="pipeline-line"></div>
+                    <div class="pipeline-step"><span class="step-number">02</span><span class="step-icon">✓</span><div><strong>Automated tests</strong><small>Pytest validation</small></div><span class="step-check">✓</span></div>
+                    <div class="pipeline-line"></div>
+                    <div class="pipeline-step"><span class="step-number">03</span><span class="step-icon">▣</span><div><strong>Build image</strong><small>Docker container</small></div><span class="step-check">✓</span></div>
+                    <div class="pipeline-line"></div>
+                    <div class="pipeline-step"><span class="step-number">04</span><span class="step-icon">⇧</span><div><strong>Deploy release</strong><small>AWS EC2 instance</small></div><span class="step-check">✓</span></div>
+                </div>
+                <p class="pipeline-note">Workflow stages configured in GitHub Actions. This diagram represents the pipeline, not a live run indicator.</p>
+            </article>
+        </section>
+
+        <section class="panel monitoring-panel" id="monitoring">
+            <div class="panel-heading"><div><div class="eyebrow">OBSERVABILITY STACK</div><h2>Monitoring & recovery</h2></div><span class="panel-tag">METRICS · ALERTS</span></div>
+            <div class="monitor-grid">
+                <a class="monitor-card" href="http://{{ request.host.split(':')[0] }}:3000" target="_blank" rel="noopener"><span class="monitor-icon grafana">◉</span><strong>Grafana</strong><small>Dashboards and visualization</small><span class="monitor-link">OPEN DASHBOARD ↗</span></a>
+                <div class="monitor-card"><span class="monitor-icon prometheus">◈</span><strong>Prometheus</strong><small>Metrics collection and alert rules</small><span class="monitor-link">METRICS ENGINE</span></div>
+                <div class="monitor-card"><span class="monitor-icon alertmanager">◇</span><strong>Alertmanager</strong><small>Failure and recovery notifications</small><span class="monitor-link">ALERT MANAGEMENT</span></div>
+            </div>
+        </section>
+
+        <footer><span>PROJECT X <b>●</b> AUTOMATED OPERATIONS</span><span>BUILT FOR RELIABILITY · <span id="footer-year">2026</span></span></footer>
+    </main>
+</div>
+</body>
+</html>

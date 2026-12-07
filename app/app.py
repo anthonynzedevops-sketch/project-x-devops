@@ -1,7 +1,15 @@
-from flask import Flask, jsonify, request, Response
+import os
+import time
+
+from flask import Flask, jsonify, request, Response, render_template
 from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 
 app = Flask(__name__)
+
+START_TIME = time.time()
+
+APP_VERSION = os.getenv("APP_VERSION", "development")
+APP_ENV = os.getenv("APP_ENV", "production")
 
 REQUEST_COUNT = Counter(
     "project_x_http_requests_total",
@@ -12,26 +20,28 @@ REQUEST_COUNT = Counter(
 
 @app.before_request
 def count_requests():
-    REQUEST_COUNT.labels(
-        request.method,
-        request.path
-    ).inc()
+    REQUEST_COUNT.labels(request.method, request.path).inc()
 
 
 @app.route("/")
 def home():
+    return render_template("index.html")
+
+
+@app.route("/api/status")
+def api_status():
     return jsonify({
         "project": "Project X",
-        "message": "Welcome to Project X!",
-        "status": "running"
+        "status": "online",
+        "version": APP_VERSION,
+        "environment": APP_ENV,
+        "uptime_seconds": int(time.time() - START_TIME)
     })
 
 
 @app.route("/health")
 def health():
-    return jsonify({
-        "status": "healthy"
-    }), 200
+    return jsonify({"status": "healthy"}), 200
 
 
 @app.route("/metrics")

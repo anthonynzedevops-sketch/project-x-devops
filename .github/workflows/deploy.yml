@@ -30,7 +30,7 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t project-x-app:${GITHUB_SHA} .
+          docker build --build-arg APP_VERSION=${GITHUB_SHA} -t project-x-app:${GITHUB_SHA} .
 
       - name: Save Docker image
         run: |
