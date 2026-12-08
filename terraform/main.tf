@@ -78,8 +78,13 @@ resource "aws_instance" "project_x" {
   ami                         = data.aws_ami.ubuntu.id
   instance_type               = var.instance_type
   key_name                    = var.key_name
+  iam_instance_profile        = aws_iam_instance_profile.project_x_ec2.name
   vpc_security_group_ids      = [aws_security_group.project_x.id]
   associate_public_ip_address = true
+
+  lifecycle {
+    ignore_changes = [ami]
+  }
 
   root_block_device {
     volume_size = 20
@@ -91,4 +96,37 @@ resource "aws_instance" "project_x" {
     Name    = "Project-X-Server"
     Project = "Project-X"
   }
+}
+
+# Project X EC2 IAM Role
+resource "aws_iam_role" "project_x_ec2" {
+  name = "project-x-ec2-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Principal = {
+        Service = "ec2.amazonaws.com"
+      }
+      Action = "sts:AssumeRole"
+    }]
+  })
+
+  tags = {
+    Name    = "project-x-ec2-role"
+    Project = "Project-X"
+  }
+}
+
+# Allow EC2 to use AWS Systems Manager
+resource "aws_iam_role_policy_attachment" "project_x_ssm" {
+  role       = aws_iam_role.project_x_ec2.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+# Instance Profile connects the IAM role to EC2
+resource "aws_iam_instance_profile" "project_x_ec2" {
+  name = "project-x-ec2-profile"
+  role = aws_iam_role.project_x_ec2.name
 }

@@ -61,9 +61,21 @@ The current Terraform configuration targets:
 
 **Important:** the current `ssh_cidr` default in `terraform/variables.tf` is an old example IP. Supply your current trusted public IP in `/32` notation when applying or updating Terraform. Do not open SSH or Grafana to `0.0.0.0/0`.
 
-### Terraform scope and IAM note
+### Terraform infrastructure and IAM
 
-The checked-in Terraform resources create an EC2 instance and its security group. They do **not** currently define an EC2 IAM role or instance profile. AWS provider authentication is supplied outside this configuration (for example, through AWS CLI credentials). GitHub Actions deploys to EC2 using SSH secrets. Do not describe an EC2 instance role as implemented unless one is added and tested.
+Terraform provisions:
+- An AWS EC2 instance.
+- A security group with restricted SSH and Grafana access and public HTTP access.
+- An encrypted 20 GB gp3 root volume.
+- An EC2 IAM role named `project-x-ec2-role`.
+- An instance profile named `project-x-ec2-profile`.
+- The AWS-managed `AmazonSSMManagedInstanceCore` policy attached to the role.
+
+The IAM role trusts the EC2 service and is attached to the existing Project X instance through its instance profile. It enables AWS Systems Manager management capabilities.
+
+Terraform itself authenticates to AWS using externally configured AWS CLI/provider credentials. GitHub Actions deploys application releases over SSH using GitHub repository secrets.
+
+The `ssh_cidr` Terraform variable controls SSH and Grafana access. Set it to your current trusted public IP in `/32` CIDR notation when provisioning or updating the infrastructure.
 
 ## Configuration management with Ansible
 
