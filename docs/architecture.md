@@ -13,6 +13,11 @@ flowchart TB
     BUILD --> TRANSFER[Transfer image archive and deploy script over SSH]
     TRANSFER --> EC2[AWS EC2 - Ubuntu 24.04]
     TF[Terraform] -. provisions .-> EC2
+    TF --> ROLE[EC2 IAM role]
+    TF --> PROFILE[EC2 instance profile]
+    ROLE -->|included in| PROFILE
+    PROFILE -->|attached to| EC2
+    ROLE --> SSM[AmazonSSMManagedInstanceCore]
     ANS[Ansible] -. configures .-> EC2
     EC2 --> APP[Project X Flask container]
     APP --> WEB[Dashboard and API :80]
@@ -73,7 +78,7 @@ flowchart LR
 
 ## 5. Implementation notes
 
-- Terraform provisions the EC2 instance and security group. The current Terraform files do not declare an EC2 IAM role or instance profile.
+- Terraform provisions the EC2 instance, security group, EC2 IAM role and instance profile. The role has the AWS-managed AmazonSSMManagedInstanceCore policy attached.
 - Ansible configures Docker and deploys the app and monitoring stack.
 - CI/CD deployment uses commit-SHA image tags and SSH from the self-hosted runner.
 - Docker's `unless-stopped` policy and the release rollback script provide different recovery behaviours: container restart after process exit versus rollback of an unhealthy new release.
